@@ -13,6 +13,7 @@ import Flashcards from './flashcards/Flashcards'
 import News from './news/News'
 import Playbook from './playbook/Playbook'
 import Plan from './plan/Plan'
+import Expenses from './expenses/Expenses'
 
 export const modules = [
 { id: 'tasks', label: 'Tasks', icon: '✅', component: Tasks, wide: true },
@@ -24,6 +25,7 @@ export const modules = [
   { id: 'news', label: 'News', icon: '📰', component: News, wide: true },
 //   { id: 'playbook', label: 'Playbook', icon: '📖', component: Playbook },
   { id: 'plan', label: 'Plan', icon: '🗓️', component: Plan, wide: true },
+{ id: 'expenses', label: 'Expenses', icon: '💰', component: Expenses, wide: true },
   // { id: 'today', label: 'Today', icon: '☀️', component: Today },
   // { id: 'goals', label: 'Goals', icon: '🎯', component: Goals },
   // { id: 'reflect', label: 'Reflect', icon: '📝', component: Reflect },
