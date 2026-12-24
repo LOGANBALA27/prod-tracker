@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Filters from './Filters'
-import { DEFAULT_FILTERS, SCOPES } from './options'
+import { DEFAULT_FILTERS, SCOPES, SOURCE_PRESETS } from './options'
 
 const KEY_STORAGE = 'prod-tracker:newsdata-key'
 const PREFS_STORAGE = 'prod-tracker:news-prefs'
@@ -248,6 +248,19 @@ const reset = () => {
   setFiltersOpen(false)
 }
 
+const selectPreset = (preset) => {
+  const next = { ...DEFAULT_FILTERS, ...preset }
+  setInput('')
+  setQuery('')
+  setFilters(next)
+  setApplied(next)
+  setFiltersOpen(false)
+}
+
+const isActive = (preset) =>
+  JSON.stringify({ ...DEFAULT_FILTERS, ...preset }) === JSON.stringify(applied)
+
+
   // No key yet: show the key form
   if (!apiKey) {
     return (
@@ -328,6 +341,24 @@ const reset = () => {
           <li>AND, OR and NOT must be in capitals.</li>
         </ul>
       </details>
+
+<div className="mb-3 flex gap-2">
+  {SOURCE_PRESETS.map(([name, preset]) => (
+    <button
+      key={name}
+      type="button"
+      onClick={() => selectPreset(preset)}
+      aria-pressed={isActive(preset)}
+      className={`rounded-full border px-3 py-1 text-xs ${
+        isActive(preset)
+          ? 'border-accent bg-accent text-white'
+          : 'border-zinc-200 dark:border-zinc-700'
+      }`}
+    >
+      {name}
+    </button>
+  ))}
+</div>
 
 <Filters
   filters={filters}

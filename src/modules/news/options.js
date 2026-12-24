@@ -64,6 +64,19 @@ export const SCOPES = [
   ['qInMeta', 'Meta fields'],
 ]
 
+export const SOURCE_PRESETS = [
+  ['Malaysia', {
+    country: { values: ['my'], exclude: false },
+    language: { values: ['ms', 'en'], exclude: false },
+    removeduplicate: true,
+  }],
+  ['World', {
+    category: { values: ['world', 'politics', 'business'], exclude: false },
+    language: { values: ['en'], exclude: false },
+    removeduplicate: true,
+  }],
+]
+
 const multi = (values = [], exclude = false) => ({ values, exclude })
 
 export const DEFAULT_FILTERS = {
