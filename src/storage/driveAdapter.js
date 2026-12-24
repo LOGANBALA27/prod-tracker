@@ -122,3 +122,8 @@ export const driveAdapter = {
     fileId = (await res.json()).id
   },
 }
+
+export function forgetSession() {
+  token = null
+  fileId = null
+}

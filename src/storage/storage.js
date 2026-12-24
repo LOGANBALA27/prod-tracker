@@ -177,6 +177,7 @@ export function flushDrive() {
 
 export function disconnectDrive() {
   clearTimeout(timer)
+  forgetSession()
   timer = null
   driveOn = false
   lastPull = 0
