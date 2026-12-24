@@ -14,6 +14,7 @@ import News from './news/News'
 import Playbook from './playbook/Playbook'
 import Plan from './plan/Plan'
 import Expenses from './expenses/Expenses'
+import Calendar from './calendar/Calendar'
 
 export const modules = [
 { id: 'tasks', label: 'Tasks', icon: '✅', component: Tasks, wide: true },
@@ -24,7 +25,8 @@ export const modules = [
   // { id: 'flashcards', label: 'Flashcards', icon: '🧠', component: Flashcards, wide: true, desktopOnly: true },
   { id: 'news', label: 'News', icon: '📰', component: News, wide: true },
 //   { id: 'playbook', label: 'Playbook', icon: '📖', component: Playbook },
-  { id: 'plan', label: 'Plan', icon: '🗓️', component: Plan, wide: true },
+{ id: 'plan', label: 'Plan', icon: '🧭', component: Plan, wide: true },
+{ id: 'calendar', label: 'Calendar', icon: '🗓️', component: Calendar, wide: true },
 { id: 'expenses', label: 'Expenses', icon: '💰', component: Expenses, wide: true },
   // { id: 'today', label: 'Today', icon: '☀️', component: Today },
   // { id: 'goals', label: 'Goals', icon: '🎯', component: Goals },
