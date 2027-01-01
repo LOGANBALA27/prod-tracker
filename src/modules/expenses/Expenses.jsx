@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Input, PageHeader } from '../../components/ui'
 import { useModuleData } from '../../data/DataContext'
 
-const EMPTY = { commitments: [], expenses: [], paid: [], budgets: [], incomes: [] }
-const CATEGORIES = ['Food', 'Barber', 'Treats', 'Transport', 'Other']
+const EMPTY = { commitments: [], expenses: [], paid: [], budgets: [], incomes: [], rules: [] }
+const CATEGORIES = ['Food', 'Transport', 'Other'] // your own ones appear once used
 const STEPS = [
   ['paid', 'Paid'],
   ['saved', 'Bank receipt'],
@@ -11,17 +11,8 @@ const STEPS = [
   ['sent', 'Sent to owner'],
 ]
 
-// Bills where the owner gives you a receipt to save
-const OWNER_RECEIPT = ['Rental', 'PTPTN']
-// Bills whose receipt you must send to the owner
-const SEND_TO_OWNER = ['Rental', 'Water']
-
-const stepsFor = (bill) =>
-  STEPS.filter(([step]) => {
-    if (step === 'owner') return OWNER_RECEIPT.includes(bill.name)
-    if (step === 'sent') return SEND_TO_OWNER.includes(bill.name)
-    return true
-  })
+// Steps a bill has unless you change them
+const DEFAULT_RULE = { paid: true, saved: true, owner: false, sent: false }
 
 const newId = (p) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`
 const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD, local time
@@ -41,7 +32,14 @@ const link = 'px-1 py-1 text-xs text-zinc-500 hover:underline'
 
 export default function Expenses() {
   const [data, update] = useModuleData('expenses', EMPTY)
-  const { commitments = [], expenses = [], paid = [], budgets = [], incomes = [] } = data
+  const {
+    commitments = [],
+    expenses = [],
+    paid = [],
+    budgets = [],
+    incomes = [],
+    rules = [],
+  } = data
 
   const [month, setMonth] = useState(() => today().slice(0, 7))
   const [budgetInput, setBudgetInput] = useState(null) // null = not editing
@@ -49,6 +47,13 @@ export default function Expenses() {
   const [spend, setSpend] = useState(null) // daily expense form
   const [income, setIncome] = useState(null) // income form
   const [sortBy, setSortBy] = useState('date')
+
+  // Which owner steps each bill needs, saved with your data
+  const ruleFor = (name) => ({ ...DEFAULT_RULE, ...rules.find((r) => r.name === name) })
+  const stepsFor = (b) => {
+    const rule = ruleFor(b.name)
+    return STEPS.filter(([step]) => rule[step])
+  }
 
   // The latest allocation set in this month or earlier carries over
   const budget =
@@ -118,6 +123,11 @@ export default function Expenses() {
       }
     })
 
+  const editBill = (b) => {
+    const { paid, saved, owner, sent } = ruleFor(b.name)
+    setBill({ ...b, amount: String(b.amount), paid, saved, owner, sent })
+  }
+
   // Changes apply from the viewed month onward, so past months stay as they were
   const saveBill = (e) => {
     e.preventDefault()
@@ -128,17 +138,28 @@ export default function Expenses() {
     const old = commitments.find((c) => c.id === bill.id)
     update((d) => {
       const list = d.commitments ?? []
+      const rule = {
+        id: `rule-${name}`,
+        name,
+        paid: !!bill.paid,
+        saved: !!bill.saved,
+        owner: !!bill.owner,
+        sent: !!bill.sent,
+      }
+      const next = { ...d, rules: [...(d.rules ?? []).filter((r) => r.name !== name), rule] }
+      // Only the checkboxes changed, so leave the bill itself alone
+      if (old && old.name === name && old.amount === amount) return next
       if (old && old.from === month) {
         return {
-          ...d,
+          ...next,
           commitments: list.map((c) => (c.id === old.id ? { ...c, name, amount } : c)),
         }
       }
       const added = { id: newId('bill'), name, amount, from: month }
-      if (!old) return { ...d, commitments: [...list, added] }
+      if (!old) return { ...next, commitments: [...list, added] }
       if (old.to) added.to = old.to
       return {
-        ...d,
+        ...next,
         commitments: [...list.map((c) => (c.id === old.id ? { ...c, to: month } : c)), added],
         paid: (d.paid ?? []).map((p) => {
           const found = STEPS.find(([s]) => p.id === stepId(s, old.id))
@@ -311,15 +332,30 @@ export default function Expenses() {
             <h3 className="text-sm font-semibold">
               Commitments ({doneCount} of {bills.length} done)
             </h3>
-            <button className={link} onClick={() => setBill({ name: '', amount: '' })}>
+            <button className={link} onClick={() => setBill({ name: '', amount: '', ...DEFAULT_RULE })}>
               + Add commitment
             </button>
           </div>
 
           {bill && (
             <form onSubmit={saveBill} className={`mb-2 space-y-2 ${card}`}>
-              {field(bill, setBill, 'name', { placeholder: 'Name, e.g. Rental' })}
+              {field(bill, setBill, 'name', { placeholder: 'Name' })}
               {field(bill, setBill, 'amount', { type: 'number', min: '0', step: '0.01', placeholder: 'Amount (RM)' })}
+              {[
+                ['paid', 'Track payment'],
+                ['saved', 'Keep bank receipt'],
+                ['owner', 'Owner gives a receipt'],
+                ['sent', 'Send receipt to owner'],
+              ].map(([key, label]) => (
+                <label key={key} className="flex items-center gap-1 text-xs">
+                  <input
+                    type="checkbox"
+                    checked={!!bill[key]}
+                    onChange={(e) => setBill({ ...bill, [key]: e.target.checked })}
+                  />
+                  {label}
+                </label>
+              ))}
               {formButtons(() => setBill(null))}
             </form>
           )}
@@ -343,9 +379,7 @@ export default function Expenses() {
                   </div>
                 </div>
                 <span className="text-sm font-semibold">{rm(b.amount)}</span>
-                <button className={link} onClick={() => setBill({ ...b, amount: String(b.amount) })}>
-                  Edit
-                </button>
+                <button className={link} onClick={() => editBill(b)}>Edit</button>
                 <button className={link} onClick={() => removeBill(b)}>Stop</button>
               </li>
             ))}
@@ -424,7 +458,7 @@ export default function Expenses() {
 
           {income && (
             <form onSubmit={saveIncome} className={`mb-2 space-y-2 ${card}`}>
-              {field(income, setIncome, 'source', { placeholder: 'Source, e.g. FD interest' })}
+              {field(income, setIncome, 'source', { placeholder: 'Source' })}
               {field(income, setIncome, 'amount', { type: 'number', min: '0', step: '0.01', placeholder: 'Amount (RM)' })}
               <label className="flex items-center gap-1 text-xs">
                 <input
