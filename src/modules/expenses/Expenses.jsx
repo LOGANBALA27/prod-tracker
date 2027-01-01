@@ -47,6 +47,8 @@ export default function Expenses() {
   const [spend, setSpend] = useState(null) // daily expense form
   const [income, setIncome] = useState(null) // income form
   const [sortBy, setSortBy] = useState('date')
+  // Commitments start collapsed on phones, open on wider screens
+  const [showBills, setShowBills] = useState(() => window.matchMedia('(min-width: 768px)').matches)
 
   // Which owner steps each bill needs, saved with your data
   const ruleFor = (name) => ({ ...DEFAULT_RULE, ...rules.find((r) => r.name === name) })
@@ -330,7 +332,14 @@ export default function Expenses() {
         <section className={card}>
           <div className="mb-1 flex items-center justify-between">
             <h3 className="text-sm font-semibold">
-              Commitments ({doneCount} of {bills.length} done)
+              <button
+                type="button"
+                className="py-1 text-left"
+                aria-expanded={showBills}
+                onClick={() => setShowBills(!showBills)}
+              >
+                {showBills ? '▾' : '▸'} Commitments ({doneCount} of {bills.length} done)
+              </button>
             </h3>
             <button className={link} onClick={() => setBill({ name: '', amount: '', ...DEFAULT_RULE })}>
               + Add commitment
@@ -360,30 +369,32 @@ export default function Expenses() {
             </form>
           )}
 
-          <ul className={list}>
-            {bills.map((b) => (
-              <li key={b.id} className={row}>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm">{b.name}</p>
-                  <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
-                    {stepsFor(b).map(([step, label]) => (
-                      <label key={step} className="flex items-center gap-1 text-xs">
-                        <input
-                          type="checkbox"
-                          checked={isDone(step, b.id)}
-                          onChange={() => toggleStep(step, b.id)}
-                        />
-                        {label}
-                      </label>
-                    ))}
+          {showBills && (
+            <ul className={list}>
+              {bills.map((b) => (
+                <li key={b.id} className={row}>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm">{b.name}</p>
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                      {stepsFor(b).map(([step, label]) => (
+                        <label key={step} className="flex items-center gap-1 text-xs">
+                          <input
+                            type="checkbox"
+                            checked={isDone(step, b.id)}
+                            onChange={() => toggleStep(step, b.id)}
+                          />
+                          {label}
+                        </label>
+                      ))}
+                    </div>
                   </div>
-                </div>
-                <span className="shrink-0 text-sm font-semibold">{rm(b.amount)}</span>
-                <button className={link} onClick={() => editBill(b)}>Edit</button>
-                <button className={link} onClick={() => removeBill(b)}>Stop</button>
-              </li>
-            ))}
-          </ul>
+                  <span className="shrink-0 text-sm font-semibold">{rm(b.amount)}</span>
+                  <button className={link} onClick={() => editBill(b)}>Edit</button>
+                  <button className={link} onClick={() => removeBill(b)}>Stop</button>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section className={card}>
