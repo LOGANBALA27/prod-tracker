@@ -326,7 +326,7 @@ export default function Expenses() {
         )}
       </section>
 
-      <div className="grid items-start gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
         <section className={card}>
           <div className="mb-1 flex items-center justify-between">
             <h3 className="text-sm font-semibold">
@@ -378,7 +378,7 @@ export default function Expenses() {
                     ))}
                   </div>
                 </div>
-                <span className="text-sm font-semibold">{rm(b.amount)}</span>
+                <span className="shrink-0 text-sm font-semibold">{rm(b.amount)}</span>
                 <button className={link} onClick={() => editBill(b)}>Edit</button>
                 <button className={link} onClick={() => removeBill(b)}>Stop</button>
               </li>
@@ -436,7 +436,7 @@ export default function Expenses() {
                   <p className="truncate text-sm">{x.category}{x.note && `: ${x.note}`}</p>
                   <p className="text-xs text-zinc-500">{x.date}</p>
                 </div>
-                <span className="text-sm font-semibold">{rm(x.amount)}</span>
+                <span className="shrink-0 text-sm font-semibold">{rm(x.amount)}</span>
                 <button className={link} onClick={() => setSpend({ ...x, amount: String(x.amount) })}>
                   Edit
                 </button>
@@ -489,7 +489,7 @@ export default function Expenses() {
                     <span className="text-xs text-zinc-500">{i.repeat ? 'Monthly' : 'One-off'}</span>
                   </div>
                 </div>
-                <span className="text-sm font-semibold">{rm(i.amount)}</span>
+                <span className="shrink-0 text-sm font-semibold">{rm(i.amount)}</span>
                 <button
                   className={link}
                   onClick={() =>
